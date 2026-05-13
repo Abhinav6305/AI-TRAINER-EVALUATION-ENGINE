@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { LiveEvaluationData, TranscriptEntry, AIInsight } from '@/types'
+import type { LiveEvaluationData, TranscriptEntry, AIInsight, ChatMessage } from '@/types'
 
 interface EvaluationStore {
   isLive: boolean
@@ -10,6 +10,7 @@ interface EvaluationStore {
   isAudioEnabled: boolean
   isScreenSharing: boolean
   isRecording: boolean
+  aiState: 'waiting' | 'listening' | 'thinking' | 'speaking' | 'evaluating'
 
   // Actions
   startSession: (sessionId: string) => void
@@ -17,11 +18,13 @@ interface EvaluationStore {
   updateLiveData: (data: Partial<LiveEvaluationData>) => void
   addTranscriptEntry: (entry: TranscriptEntry) => void
   addInsight: (insight: AIInsight) => void
+  addChatMessage: (message: ChatMessage) => void
   setMediaStream: (stream: MediaStream | null) => void
   toggleVideo: () => void
   toggleAudio: () => void
   toggleScreenShare: () => void
   toggleRecording: () => void
+  setAiState: (state: 'waiting' | 'listening' | 'thinking' | 'speaking' | 'evaluating') => void
   reset: () => void
 }
 
@@ -30,6 +33,8 @@ const initialLiveData: LiveEvaluationData = {
   currentConfidence: 75,
   currentEngagement: 80,
   currentPace: 120,
+  currentCommunication: 85,
+  currentBodyLanguage: 70,
   currentEmotion: 'focused',
   voiceMetrics: {
     volume: 70,
@@ -39,6 +44,7 @@ const initialLiveData: LiveEvaluationData = {
   },
   realtimeTranscript: [],
   realtimeInsights: [],
+  chatMessages: [],
 }
 
 export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
@@ -50,6 +56,7 @@ export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
   isAudioEnabled: true,
   isScreenSharing: false,
   isRecording: false,
+  aiState: 'waiting',
 
   startSession: (sessionId) =>
     set({
@@ -70,6 +77,7 @@ export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
       mediaStream: null,
       isScreenSharing: false,
       isRecording: false,
+      aiState: 'waiting',
     })
   },
 
@@ -94,6 +102,16 @@ export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
         ? {
             ...state.liveData,
             realtimeInsights: [...state.liveData.realtimeInsights, insight],
+          }
+        : null,
+    })),
+
+  addChatMessage: (message) =>
+    set((state) => ({
+      liveData: state.liveData
+        ? {
+            ...state.liveData,
+            chatMessages: [...state.liveData.chatMessages, message],
           }
         : null,
     })),
@@ -126,6 +144,8 @@ export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
   toggleRecording: () =>
     set((state) => ({ isRecording: !state.isRecording })),
 
+  setAiState: (aiState) => set({ aiState }),
+
   reset: () =>
     set({
       isLive: false,
@@ -136,5 +156,6 @@ export const useEvaluationStore = create<EvaluationStore>((set, get) => ({
       isAudioEnabled: true,
       isScreenSharing: false,
       isRecording: false,
+      aiState: 'waiting',
     }),
 }))

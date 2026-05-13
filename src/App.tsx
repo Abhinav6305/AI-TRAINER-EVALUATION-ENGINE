@@ -9,6 +9,7 @@ import LoginPage from '@/pages/auth/login'
 import SignupPage from '@/pages/auth/signup'
 import ForgotPasswordPage from '@/pages/auth/forgot-password'
 import ResetPasswordPage from '@/pages/auth/reset-password'
+import OAuthCallbackPage from '@/pages/auth/oauth-callback'
 import OnboardingPage from '@/pages/auth/onboarding'
 import DashboardPage from '@/pages/dashboard'
 import EvaluationPage from '@/pages/evaluation'
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/auth/callback" element={<OAuthCallbackPage />} />
             <Route path="/onboarding" element={<OnboardingPage />} />
 
             {/* Protected Routes */}

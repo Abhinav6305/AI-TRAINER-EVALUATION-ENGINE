@@ -100,16 +100,27 @@ export interface TimelineEvent {
   score?: number
 }
 
+export interface ChatMessage {
+  id: string
+  sender: 'user' | 'ai'
+  name: string
+  message: string
+  timestamp: number
+}
+
 // Real-time evaluation data
 export interface LiveEvaluationData {
   sessionId: string
   currentConfidence: number
   currentEngagement: number
   currentPace: number
+  currentCommunication: number
+  currentBodyLanguage: number
   currentEmotion: 'excited' | 'calm' | 'focused' | 'uncertain' | 'neutral'
   voiceMetrics: VoiceMetrics
   realtimeTranscript: TranscriptEntry[]
   realtimeInsights: AIInsight[]
+  chatMessages: ChatMessage[]
 }
 
 export interface VoiceMetrics {
@@ -212,4 +223,14 @@ export interface WSEvent {
 export interface EvaluationWSEvent extends WSEvent {
   type: 'evaluation_update' | 'transcript_update' | 'insight_generated' | 'session_ended'
   payload: Partial<LiveEvaluationData>
+}
+
+export interface MeetingParticipant {
+  socketId: string
+  userId?: string
+  name?: string
+  avatar?: string
+  stream: MediaStream
+  isSpeaking?: boolean
+  isScreenShare?: boolean
 }

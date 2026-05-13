@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center glow-violet">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
-          <span className="font-bold text-2xl text-gradient">AURA</span>
+          <span className="font-bold text-2xl text-gradient">Visionix Evaluator</span>
         </div>
 
         {!isSubmitted ? (

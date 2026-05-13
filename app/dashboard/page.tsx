@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/ui-custom/navbar";
 import { BackgroundOrbs } from "@/components/ui-custom/background-orbs";
@@ -18,87 +19,122 @@ import {
   Sparkles,
 } from "lucide-react";
 
-const stats = [
-  {
-    label: "Sessions This Week",
-    value: "24",
-    change: "+12%",
-    trend: "up",
-    icon: Play,
-    color: "violet",
-  },
-  {
-    label: "Avg. Engagement",
-    value: "87%",
-    change: "+5%",
-    trend: "up",
-    icon: Activity,
-    color: "cyan",
-  },
-  {
-    label: "Active Trainers",
-    value: "12",
-    change: "+2",
-    trend: "up",
-    icon: Users,
-    color: "emerald",
-  },
-  {
-    label: "Avg. Session Length",
-    value: "47m",
-    change: "-3m",
-    trend: "down",
-    icon: Clock,
-    color: "amber",
-  },
-];
+type DashboardCard = {
+  label: string
+  value: string
+  change?: string
+  trend?: 'up' | 'down'
+  icon: ComponentType<{ className?: string }>
+  color: string
+}
 
-const recentSessions = [
-  {
-    trainer: "Sarah Chen",
-    topic: "Advanced React Patterns",
-    score: 94,
-    engagement: 92,
-    date: "Today, 2:30 PM",
-  },
-  {
-    trainer: "Michael Park",
-    topic: "Cloud Architecture 101",
-    score: 88,
-    engagement: 85,
-    date: "Today, 11:00 AM",
-  },
-  {
-    trainer: "Emily Johnson",
-    topic: "UX Design Principles",
-    score: 91,
-    engagement: 89,
-    date: "Yesterday, 4:00 PM",
-  },
-  {
-    trainer: "David Kim",
-    topic: "Data Science Fundamentals",
-    score: 86,
-    engagement: 82,
-    date: "Yesterday, 10:30 AM",
-  },
-];
+type RecentSession = {
+  id: string
+  trainerName: string
+  title: string
+  score: number
+  engagement: number
+  updatedAt: string
+  status: string
+}
 
-const topTrainers = [
-  { name: "Sarah Chen", score: 96, sessions: 28, avatar: "SC" },
-  { name: "Emily Johnson", score: 94, sessions: 24, avatar: "EJ" },
-  { name: "Michael Park", score: 91, sessions: 22, avatar: "MP" },
-  { name: "David Kim", score: 89, sessions: 19, avatar: "DK" },
-];
+type TopTrainer = {
+  name: string
+  score: number
+  sessions: number
+  initials: string
+}
 
 const colorMap = {
-  violet: "bg-violet/20 text-violet",
-  cyan: "bg-cyan/20 text-cyan",
-  emerald: "bg-emerald/20 text-emerald",
-  amber: "bg-amber/20 text-amber",
-};
+  violet: 'bg-violet/20 text-violet',
+  cyan: 'bg-cyan/20 text-cyan',
+  emerald: 'bg-emerald/20 text-emerald',
+  amber: 'bg-amber/20 text-amber',
+}
 
 export default function DashboardPage() {
+  const [stats, setStats] = useState<DashboardCard[]>([])
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([])
+  const [topTrainers, setTopTrainers] = useState<TopTrainer[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function loadDashboard() {
+      setLoading(true)
+
+      try {
+        const response = await fetch('/api/dashboard/overview')
+        if (!response.ok) {
+          throw new Error('Failed to load dashboard overview')
+        }
+
+        const data = await response.json()
+
+        setStats([
+          {
+            label: 'Sessions This Week',
+            value: String(data.overview.sessionsThisWeek ?? 0),
+            icon: Play,
+            color: 'violet',
+          },
+          {
+            label: 'Avg. Engagement',
+            value: `${Math.round(data.overview.averageEngagement ?? 0)}%`,
+            icon: Activity,
+            color: 'cyan',
+          },
+          {
+            label: 'Active Trainers',
+            value: String(data.overview.activeTrainers ?? 0),
+            icon: Users,
+            color: 'emerald',
+          },
+          {
+            label: 'Avg. Session Length',
+            value: data.overview.avgSessionLength ?? '0m',
+            icon: Clock,
+            color: 'amber',
+          },
+        ])
+
+        setRecentSessions(
+          (data.recentSessions || []).map((session: any) => ({
+            id: session.id,
+            trainerName: session.trainerName || 'Unknown Trainer',
+            title: session.title || 'Untitled Session',
+            score: session.score ?? 0,
+            engagement: session.engagement ?? 0,
+            updatedAt: session.updatedAt ? new Date(session.updatedAt).toLocaleString() : 'Unknown',
+            status: session.status || 'scheduled',
+          }))
+        )
+
+        setTopTrainers(
+          (data.topTrainers || []).map((trainer: any) => ({
+            name: trainer.name || 'Unknown Trainer',
+            score: trainer.overallScore ?? 0,
+            sessions: trainer.sessions ?? 0,
+            initials:
+              trainer.initials ||
+              trainer.name
+                ?.split(' ')
+                .map((part: string) => part[0])
+                .join('') ||
+              'TR',
+          }))
+        )
+      } catch (err) {
+        console.error(err)
+        setError('Unable to load dashboard data. Please sign in and try again.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadDashboard()
+  }, [])
+
   return (
     <div className="min-h-screen relative">
       <BackgroundOrbs />
@@ -120,6 +156,12 @@ export default function DashboardPage() {
             </p>
           </motion.div>
 
+          {error && (
+            <div className="mb-6 rounded-2xl border border-rose/30 bg-rose/10 px-6 py-4 text-sm text-rose">
+              {error}
+            </div>
+          )}
+
           {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {stats.map((stat, index) => (
@@ -130,23 +172,11 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center mb-4">
                   <div
                     className={`w-12 h-12 rounded-xl ${colorMap[stat.color as keyof typeof colorMap]} flex items-center justify-center`}
                   >
                     <stat.icon className="w-6 h-6" />
-                  </div>
-                  <div
-                    className={`flex items-center gap-1 text-sm font-medium ${
-                      stat.trend === "up" ? "text-emerald" : "text-rose"
-                    }`}
-                  >
-                    {stat.trend === "up" ? (
-                      <TrendingUp className="w-4 h-4" />
-                    ) : (
-                      <TrendingDown className="w-4 h-4" />
-                    )}
-                    {stat.change}
                   </div>
                 </div>
                 <div className="text-3xl font-bold text-foreground mb-1">
@@ -155,6 +185,11 @@ export default function DashboardPage() {
                 <div className="text-sm text-muted-foreground">{stat.label}</div>
               </GlassCard>
             ))}
+            {!loading && stats.length === 0 && (
+              <GlassCard className="p-6 col-span-full text-center text-sm text-muted-foreground">
+                No dashboard metrics available yet.
+              </GlassCard>
+            )}
           </div>
 
           {/* Main Content Grid */}
@@ -178,53 +213,47 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="space-y-4">
-                  {recentSessions.map((session, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.2 + index * 0.1 }}
-                      className="flex items-center justify-between p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet to-cyan flex items-center justify-center text-sm font-medium text-primary-foreground">
-                          {session.trainer
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </div>
-                        <div>
-                          <div className="font-medium text-foreground">
-                            {session.trainer}
+                  {recentSessions.length > 0 ? (
+                    recentSessions.map((session, index) => (
+                      <motion.div
+                        key={session.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2 + index * 0.1 }}
+                        className="flex items-center justify-between p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet to-cyan flex items-center justify-center text-sm font-medium text-primary-foreground">
+                            {session.trainerName
+                              .split(' ')
+                              .map((n) => n[0])
+                              .join('')}
                           </div>
-                          <div className="text-sm text-muted-foreground">
-                            {session.topic}
+                          <div>
+                            <div className="font-medium text-foreground">{session.title}</div>
+                            <div className="text-sm text-muted-foreground">{session.trainerName}</div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-6">
-                        <div className="text-right hidden sm:block">
-                          <div className="text-sm font-medium text-foreground">
-                            {session.score}%
+                        <div className="flex items-center gap-6">
+                          <div className="text-right hidden sm:block">
+                            <div className="text-sm font-medium text-foreground">{session.score}%</div>
+                            <div className="text-xs text-muted-foreground">Score</div>
                           </div>
-                          <div className="text-xs text-muted-foreground">Score</div>
-                        </div>
-                        <div className="text-right hidden sm:block">
-                          <div className="text-sm font-medium text-foreground">
-                            {session.engagement}%
+                          <div className="text-right hidden sm:block">
+                            <div className="text-sm font-medium text-foreground">{session.engagement}%</div>
+                            <div className="text-xs text-muted-foreground">Engagement</div>
                           </div>
-                          <div className="text-xs text-muted-foreground">
-                            Engagement
+                          <div className="text-right">
+                            <div className="text-xs text-muted-foreground">{session.updatedAt}</div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-xs text-muted-foreground">
-                            {session.date}
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                      </motion.div>
+                    ))
+                  ) : (
+                    <div className="text-sm text-muted-foreground">
+                      No sessions have been completed yet. Start a session to populate recent activity.
+                    </div>
+                  )}
                 </div>
               </GlassCard>
             </div>
@@ -252,7 +281,7 @@ export default function DashboardPage() {
                       className="flex items-center gap-4"
                     >
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet to-cyan flex items-center justify-center text-xs font-medium text-primary-foreground">
-                        {trainer.avatar}
+                        {trainer.initials}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
@@ -317,41 +346,8 @@ export default function DashboardPage() {
               <BarChart3 className="w-5 h-5 text-muted-foreground" />
             </div>
 
-            <div className="h-64 flex items-end justify-around gap-2">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => {
-                const height1 = 50 + Math.random() * 50;
-                const height2 = 40 + Math.random() * 50;
-                return (
-                  <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                    <div className="w-full flex items-end justify-center gap-1 h-48">
-                      <motion.div
-                        initial={{ height: 0 }}
-                        animate={{ height: `${height1}%` }}
-                        transition={{ duration: 0.5, delay: i * 0.1 }}
-                        className="w-4 bg-gradient-to-t from-violet to-violet/60 rounded-t-md"
-                      />
-                      <motion.div
-                        initial={{ height: 0 }}
-                        animate={{ height: `${height2}%` }}
-                        transition={{ duration: 0.5, delay: i * 0.1 + 0.1 }}
-                        className="w-4 bg-gradient-to-t from-cyan to-cyan/60 rounded-t-md"
-                      />
-                    </div>
-                    <span className="text-xs text-muted-foreground">{day}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-center gap-6 mt-4">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-violet" />
-                <span className="text-sm text-muted-foreground">Engagement</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-cyan" />
-                <span className="text-sm text-muted-foreground">Confidence</span>
-              </div>
+            <div className="rounded-3xl border border-dashed border-muted/40 bg-muted/10 p-12 text-center text-sm text-muted-foreground">
+              Performance trend data is generated after training sessions complete. Start a session and return to see timeline analytics here.
             </div>
           </GlassCard>
         </div>

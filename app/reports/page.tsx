@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/ui-custom/navbar";
 import { BackgroundOrbs } from "@/components/ui-custom/background-orbs";
@@ -26,7 +26,18 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-const reports = [
+type ReportItem = {
+  id: number;
+  title: string;
+  type: string;
+  date: string;
+  trainer: string;
+  score: number;
+  trend: "up" | "down";
+  status: string;
+};
+
+const defaultReports: ReportItem[] = [
   {
     id: 1,
     title: "Weekly Performance Summary",
@@ -120,6 +131,37 @@ const recommendations = [
 export default function ReportsPage() {
   const [selectedReport, setSelectedReport] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [reports, setReports] = useState<ReportItem[]>(defaultReports);
+
+  useEffect(() => {
+    async function loadReports() {
+      try {
+        const response = await fetch("/api/reports");
+        if (!response.ok) {
+          throw new Error("Failed to load reports");
+        }
+        const data = await response.json();
+        if (Array.isArray(data.reports)) {
+          setReports(
+            data.reports.map((report: any, index: number) => ({
+              id: report.id ?? index + 1,
+              title: report.title ?? "Report",
+              type: report.type ?? "Analytics",
+              date: report.date ?? new Date(report.createdAt ?? Date.now()).toLocaleDateString(),
+              trainer: report.trainer ?? report.author ?? "Team Overview",
+              score: report.overallScore ?? report.score ?? 0,
+              trend: report.trend === "down" ? "down" : "up",
+              status: report.status ?? "completed",
+            }))
+          );
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadReports();
+  }, []);
 
   const filteredReports = reports.filter(
     (report) =>

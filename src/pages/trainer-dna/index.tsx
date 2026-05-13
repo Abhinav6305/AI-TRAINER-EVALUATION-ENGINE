@@ -23,7 +23,7 @@ export default function TrainerDNAPage() {
           <Dna className="w-7 h-7 text-primary" />
           Trainer DNA Intelligence
         </h2>
-        <p className="text-muted-foreground mt-2">AURA neural profile of teaching behavior and communication traits.</p>
+        <p className="text-muted-foreground mt-2">AI profile of teaching behavior and communication traits.</p>
       </motion.div>
 
       <div className="grid lg:grid-cols-2 gap-6">
@@ -36,7 +36,7 @@ export default function TrainerDNAPage() {
               <RadarChart data={dnaTraits}>
                 <PolarGrid />
                 <PolarAngleAxis dataKey="trait" />
-                <Radar dataKey="value" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
+                <Radar dataKey="value" stroke="var(--primary)" fill="var(--primary)" fillOpacity={0.3} />
               </RadarChart>
             </ResponsiveContainer>
           </CardContent>

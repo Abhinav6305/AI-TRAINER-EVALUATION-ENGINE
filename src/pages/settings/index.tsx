@@ -14,7 +14,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div className="glass-strong rounded-3xl p-8">
         <h2 className="text-3xl font-bold">Platform Settings</h2>
-        <p className="text-muted-foreground mt-2">Configure AURA behavior, notifications, privacy, and AI preferences.</p>
+        <p className="text-muted-foreground mt-2">Configure Visionix Evaluator behavior, notifications, privacy, and AI preferences.</p>
       </div>
       <Card className="glass border-border/30">
         <CardHeader><CardTitle>Preferences</CardTitle></CardHeader>

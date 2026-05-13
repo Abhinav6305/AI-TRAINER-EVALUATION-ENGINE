@@ -18,7 +18,7 @@ const INITIAL_MESSAGES: Message[] = [
   {
     id: '1',
     role: 'assistant',
-    content: "Hello! I'm your Lumina AI assistant. I can help you navigate the platform, understand your trainer analytics, or answer questions about AI-powered evaluations. What would you like to know?",
+    content: "Hello! I'm your Visionix Evaluator assistant. I can help you navigate the platform, understand trainer analytics, or answer questions about AI-powered evaluations. What would you like to know?",
     timestamp: new Date(),
   },
 ]
@@ -109,7 +109,7 @@ export function AIChatbot() {
                   <Sparkles className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold">Lumina Assistant</h3>
+                  <h3 className="font-semibold">Visionix Assistant</h3>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald animate-pulse" />
                     Online

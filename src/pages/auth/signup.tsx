@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, Sparkles, ArrowLeft, Loader2, CheckCircle } from 'lucide-react'
+import { Eye, EyeOff, ArrowLeft, Loader2, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -134,10 +134,8 @@ export default function SignupPage() {
 
           {/* Logo */}
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center glow-violet">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <span className="font-bold text-2xl text-gradient">AURA</span>
+            <img src="/visionix-logo.png" alt="Visionix" className="w-12 h-12" />
+            <span className="font-bold text-2xl text-gradient">Visionix Evaluator</span>
           </div>
 
           {/* Header */}

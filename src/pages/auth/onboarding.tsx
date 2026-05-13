@@ -13,12 +13,12 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xl glass-strong rounded-3xl p-8">
-        <h1 className="text-3xl font-bold">Welcome to AURA</h1>
+        <h1 className="text-3xl font-bold">Welcome to Visionix Evaluator</h1>
         <p className="text-muted-foreground mt-2 mb-8">Finish onboarding to personalize your trainer intelligence workspace.</p>
         <div className="space-y-5">
           <div>
             <Label>Organization name</Label>
-            <Input value={orgName} onChange={(e) => setOrgName(e.target.value)} className="mt-1" placeholder="AURA Academy" />
+            <Input value={orgName} onChange={(e) => setOrgName(e.target.value)} className="mt-1" placeholder="Visionix Academy" />
           </div>
           <div>
             <Label>Team size</Label>

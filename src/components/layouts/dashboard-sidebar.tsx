@@ -8,7 +8,6 @@ import {
   FileText,
   Settings,
   ChevronLeft,
-  Sparkles,
   LogOut,
   Menu,
 } from 'lucide-react'
@@ -73,9 +72,7 @@ export function DashboardSidebar() {
         {/* Logo */}
         <div className="p-6 flex items-center justify-between border-b border-border/30">
           <Link to="/dashboard" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center glow-violet">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <img src="/visionix-logo.png" alt="Visionix" className="w-10 h-10" />
             <AnimatePresence>
               {!isCollapsed && (
                 <motion.span
@@ -84,7 +81,7 @@ export function DashboardSidebar() {
                   exit={{ opacity: 0, width: 0 }}
                   className="font-bold text-xl text-gradient overflow-hidden whitespace-nowrap"
                 >
-                  AURA
+                  Visionix Evaluator
                 </motion.span>
               )}
             </AnimatePresence>

@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
-          <span className="text-xl font-semibold">AURA</span>
+          <span className="text-xl font-semibold">Visionix Evaluator</span>
         </div>
         <h1 className="text-2xl font-bold mb-1">Reset password</h1>
         <p className="text-sm text-muted-foreground mb-6">Create a new secure password for your account.</p>
